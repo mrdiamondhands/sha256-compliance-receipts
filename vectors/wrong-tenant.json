@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0",
+  "tenant_id": "example-tenant",
+  "receipt_count": 3,
+  "head_hash": "145eb26b535496bcaac1b777898a23d737051b6d8293e62cd04247ddc7836c6d",
+  "receipts": [
+    {
+      "schema_version": "1.0",
+      "receipt_id": "rcpt_41df8b86b43e29bbdd5fcf75",
+      "tenant_id": "example-tenant",
+      "sequence": 0,
+      "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "recorded_at": "2026-12-26T17:00:00Z",
+      "event_type": "human_review",
+      "payload": {
+        "decision": "reviewed",
+        "note": "café 😀",
+        "count": 2
+      },
+      "payload_sha256": "28775d306f13d0d08dad2805e7012adee0c5744e533318d8fcf0dfe5d465194b",
+      "hash_algorithm": "sha256",
+      "recordkeeping_note": "SHA-256 hash-chained tamper-evident receipts, not a SEC Rule 17a-4 compliant recordkeeping archive.",
+      "scope": "A documented human-review record, not legal advice or a certification.",
+      "receipt_hash": "6023732157e2d69b27278c3f34453d890477fa0da6e44bc4ce5cfd829c27cfd1"
+    },
+    {
+      "schema_version": "1.0",
+      "receipt_id": "rcpt_b01a7f95fde67fe087a5c0cf",
+      "tenant_id": "other-tenant",
+      "sequence": 1,
+      "prev_hash": "6023732157e2d69b27278c3f34453d890477fa0da6e44bc4ce5cfd829c27cfd1",
+      "recorded_at": "2026-12-26T17:05:00Z",
+      "event_type": "human_review",
+      "payload": {
+        "decision": "override",
+        "reason": "missing exhibit"
+      },
+      "payload_sha256": "2bb66a776503cd9090a64b1651b48217e6d52f365bb7c784fcf83c3e7bbe9fe7",
+      "hash_algorithm": "sha256",
+      "recordkeeping_note": "SHA-256 hash-chained tamper-evident receipts, not a SEC Rule 17a-4 compliant recordkeeping archive.",
+      "scope": "A documented human-review record, not legal advice or a certification.",
+      "receipt_hash": "da6e5a5002be9b0755717cc27a81762c34097acc1afa2ff4fd8208b160865c96"
+    },
+    {
+      "schema_version": "1.0",
+      "receipt_id": "rcpt_d7cff3545c539a89d614d374",
+      "tenant_id": "example-tenant",
+      "sequence": 2,
+      "prev_hash": "da6e5a5002be9b0755717cc27a81762c34097acc1afa2ff4fd8208b160865c96",
+      "recorded_at": "2026-12-26T17:10:00Z",
+      "event_type": "human_review",
+      "payload": {
+        "decision": "affirm"
+      },
+      "payload_sha256": "2ce6cfc9176ae6ba125bdac6f0df1700e44cb726454ea1dd55c7060f33936bdf",
+      "hash_algorithm": "sha256",
+      "recordkeeping_note": "SHA-256 hash-chained tamper-evident receipts, not a SEC Rule 17a-4 compliant recordkeeping archive.",
+      "scope": "A documented human-review record, not legal advice or a certification.",
+      "receipt_hash": "145eb26b535496bcaac1b777898a23d737051b6d8293e62cd04247ddc7836c6d"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hivibesllc.com/schemas/sha256-compliance-receipts/chain.schema.json",
+  "title": "SHA-256 hash-chained tamper-evident receipt chain v1",
+  "description": "A per-tenant chain of SHA-256 hash-chained tamper-evident receipts, not a SEC Rule 17a-4 compliant recordkeeping archive. A documented human-review record, not legal advice or a certification.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "tenant_id", "receipt_count", "head_hash", "receipts"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "tenant_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "receipt_count": { "type": "integer", "minimum": 0 },
+    "head_hash": { "$ref": "#/$defs/sha256" },
+    "receipts": {
+      "type": "array",
+      "items": { "$ref": "receipt.schema.json" }
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

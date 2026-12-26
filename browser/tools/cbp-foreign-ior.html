@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CBP Foreign Importer of Record pre-check</title>
+<style>
+  :root { --navy:#0E1A2B; --blue:#1A3E6E; --ivory:#F6F1E8; --gold:#C4A46A; --brass:#6F5428; --ink:#0E1A2B; --muted:#3d4c63; --card:#fffdf8; --line:#d9d0c1; }
+  * { box-sizing: border-box; }
+  body { margin:0; color:var(--ink); background:var(--ivory); font-family:"Source Sans 3","Segoe UI",system-ui,-apple-system,sans-serif; line-height:1.5; }
+  header { background:var(--navy); color:var(--ivory); border-bottom:3px solid var(--gold); padding:18px 20px; }
+  header p { margin:4px 0 0; color:#e6dcc8; }
+  header h1 { color:var(--ivory); margin:0; font-size:1.7rem; }
+  main { max-width:920px; margin:0 auto; padding:22px 16px 48px; }
+  h1, h2 { font-family:"Source Serif 4",Georgia,"Times New Roman",serif; font-weight:600; }
+  h2 { font-size:1.2rem; margin:0 0 8px; }
+  a { color:var(--brass); }
+  .card { background:var(--card); border:1px solid var(--line); border-top:3px solid var(--gold); border-radius:10px; padding:16px; margin-top:16px; }
+  label { display:block; margin-top:10px; font-weight:600; }
+  label.choice { font-weight:400; }
+  input[type="text"], input[type="date"], select { width:100%; margin-top:4px; padding:8px 10px; border:1px solid var(--line); border-radius:8px; font:inherit; background:#fff; color:var(--ink); }
+  .buttons { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; align-items:center; }
+  button { font:inherit; padding:9px 14px; border-radius:8px; border:1px solid var(--blue); background:var(--blue); color:#fff; cursor:pointer; }
+  button.secondary { background:transparent; color:var(--blue); }
+  button:focus, a:focus, input:focus, select:focus { outline:2px solid var(--gold); outline-offset:2px; }
+  .mono, pre { font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+  pre { white-space:pre-wrap; word-break:break-word; background:#fff; border:1px solid var(--line); padding:10px; border-radius:8px; }
+  .note { border-left:3px solid var(--gold); padding:6px 10px; margin-top:14px; }
+  footer { color:var(--muted); font-size:0.92rem; margin-top:24px; }
+  ul.findings { margin:8px 0 0 18px; padding:0; }
+  .lang { display:flex; gap:8px; margin-bottom:8px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>CBP Foreign Importer of Record pre-check</h1>
+  <p>Offline browser tool. English / Español. Zero server upload.</p>
+</header>
+<main>
+
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" class="secondary" data-set-lang="en" aria-pressed="true">English</button>
+    <button type="button" class="secondary" data-set-lang="es" aria-pressed="false">Español</button>
+  </div>
+  <p data-lang="en">Record importer-of-record readiness items for Form 5106. This checklist does not decide importer status. A licensed customs broker advises on status and filings.</p>
+  <p data-lang="es" hidden>Registre los datos de preparación del importador de registro para el Formulario 5106. Esta lista no decide ese estatus. Un agente de aduanas con licencia asesora sobre el estatus y las presentaciones.</p>
+  <form class="card" id="tool">
+    <label for="ior_status"><span data-lang="en">Importer-of-record status to declare</span><span data-lang="es" hidden>Estatus del importador de registro a declarar</span></label>
+    <select id="ior_status" name="ior_status">
+      <option value="">Select / Seleccione</option>
+      <option value="us">U.S. importer of record / Importador de registro estadounidense</option>
+      <option value="foreign">Foreign importer of record / Importador de registro extranjero</option>
+    </select>
+    <label class="choice"><input type="checkbox" name="form_5106_name"> <span data-lang="en">Form 5106 legal name matches the importer record</span><span data-lang="es" hidden>El nombre legal del Formulario 5106 coincide con el registro del importador</span></label>
+    <label class="choice"><input type="checkbox" name="form_5106_address"> <span data-lang="en">Form 5106 address is current</span><span data-lang="es" hidden>La dirección del Formulario 5106 está vigente</span></label>
+    <label class="choice"><input type="checkbox" name="form_5106_id"> <span data-lang="en">Importer identification number is present and consistent</span><span data-lang="es" hidden>El número de identificación del importador está presente y es consistente</span></label>
+    <label class="choice"><input type="checkbox" name="broker_engaged"> <span data-lang="en">A licensed customs broker is engaged</span><span data-lang="es" hidden>Hay un agente de aduanas con licencia</span></label>
+    <label class="choice"><input type="checkbox" name="ctpat_aware"> <span data-lang="en">CBP foreign-IOR CTPAT dates, including January 31, 2027, have been reviewed</span><span data-lang="es" hidden>Se revisaron las fechas CTPAT publicadas por CBP, incluida el 31 de enero de 2027</span></label>
+    <div class="buttons"><button type="submit"><span data-lang="en">Run pre-check in this browser</span><span data-lang="es" hidden>Ejecutar la revisión en este navegador</span></button></div>
+    <p data-status role="status"></p>
+    <div data-result hidden>
+      <h2><span data-lang="en">Findings</span><span data-lang="es" hidden>Hallazgos</span></h2>
+      <ul class="findings" data-findings></ul>
+      <h2>SHA-256 receipt</h2>
+      <p class="mono" data-hash></p>
+      <p>SHA-256 hash-chained tamper-evident receipts, not a SEC Rule 17a-4 compliant recordkeeping archive.</p>
+      <pre data-json></pre>
+      <div class="buttons"><button type="button" data-download>Download receipt JSON</button></div>
+    </div>
+  </form>
+  <noscript><p>JavaScript is off. Confirm importer status, Form 5106 name, address, and identification number, and whether a licensed broker is engaged.</p></noscript>
+
+
+  <p class="note">These are SHA-256 hash-chained tamper-evident receipts, not a SEC Rule 17a-4 compliant recordkeeping archive.</p>
+  <p class="note">A documented human-review record, not legal advice or a certification. Hi Vibes LLC is not a law firm, customs broker, lender, or insurer.</p>
+  <footer>
+    <p>Published by Hi Vibes LLC. Hi Vibes LLC is the contracting party and payee. <a href="../verify.html">Open the receipt verifier</a> · <a href="https://humanintheloop.bot">humanintheloop.bot</a> · <a href="https://aicompliancereview.si">aicompliancereview.si</a> · <a href="https://hivibesllc.com/trust">hivibesllc.com/trust</a> · <a href="https://diamondhandinternational.com">diamondhandinternational.com</a></p>
+  </footer>
+
+</main>
+<script>
+/**
+ * browser/receipt-kit.js
+ * SHA-256 hash-chained tamper-evident receipts.
+ * Web Crypto API only: crypto.subtle.digest("SHA-256", ...).
+ * No network calls. Canonical JSON matches cli/receipts.py and cli/receipts.mjs.
+ *
+ * These receipts are not a SEC Rule 17a-4 compliant recordkeeping archive.
+ * A documented human-review record, not legal advice or a certification.
+ */
+(function (root) {
+  "use strict";
+
+  var SCHEMA_VERSION = "1.0";
+  var GENESIS_PREV_HASH = "0".repeat(64);
+  var HASH_ALGORITHM = "sha256";
+  var RECORDKEEPING_NOTE =
+    "SHA-256 hash-chained tamper-evident receipts, not a SEC Rule 17a-4 compliant recordkeeping archive.";
+  var SCOPE = "A documented human-review record, not legal advice or a certification.";
+  var MAX_SAFE_INT = 9007199254740991;
+
+  var RECEIPT_FIELDS = [
+    "schema_version",
+    "receipt_id",
+    "tenant_id",
+    "sequence",
+    "prev_hash",
+    "recorded_at",
+    "event_type",
+    "payload",
+    "payload_sha256",
+    "hash_algorithm",
+    "recordkeeping_note",
+    "scope",
+    "receipt_hash",
+  ];
+  var CHAIN_FIELDS = ["schema_version", "tenant_id", "receipt_count", "head_hash", "receipts"];
+
+  function ReceiptError(message) {
+    this.name = "ReceiptError";
+    this.message = message;
+  }
+  ReceiptError.prototype = Object.create(Error.prototype);
+
+  function compareCodePoints(a, b) {
+    var aa = Array.from(a);
+    var bb = Array.from(b);
+    var n = Math.min(aa.length, bb.length);
+    for (var i = 0; i < n; i++) {
+      var d = aa[i].codePointAt(0) - bb[i].codePointAt(0);
+      if (d !== 0) return d;
+    }
+    return aa.length - bb.length;
+  }
+
+  function assertJsonValue(value, path) {
+    if (value === null || typeof value === "string" || typeof value === "boolean") return;
+    if (typeof value === "number") {
+      if (!isFinite(value)) throw new ReceiptError(path + ": non-finite numbers are not allowed");
+      if (Math.floor(value) !== value) {
+        throw new ReceiptError(path + ": non-integer numbers are not allowed in canonical receipt JSON");
+      }
+      if (Math.abs(value) > MAX_SAFE_INT) {
+        throw new ReceiptError(path + ": integer is outside the safe range for cross-language hashing");
+      }
+      return;
+    }
+    if (Array.isArray(value)) {
+      for (var i = 0; i < value.length; i++) assertJsonValue(value[i], path + "[" + i + "]");
+      return;
+    }
+    if (typeof value === "object") {
+      var keys = Object.keys(value);
+      for (var k = 0; k < keys.length; k++) assertJsonValue(value[keys[k]], path + "." + keys[k]);
+      return;
+    }
+    throw new ReceiptError(path + ": unsupported JSON value type");
+  }
+
+  function serialize(value) {
+    if (value === null || typeof value !== "object") {
+      if (typeof value === "number" && value === 0) return "0";
+      return JSON.stringify(value);
+    }
+    if (Array.isArray(value)) {
+      return "[" + value.map(serialize).join(",") + "]";
+    }
+    var keys = Object.keys(value).sort(compareCodePoints);
+    return (
+      "{" +
+      keys
+        .map(function (key) {
+          return JSON.stringify(key) + ":" + serialize(value[key]);
+        })
+        .join(",") +
+      "}"
+    );
+  }
+
+  function canonicalJson(value) {
+    assertJsonValue(value, "$");
+    return serialize(value);
+  }
+
+  function bytesToHex(buffer) {
+    return Array.from(new Uint8Array(buffer))
+      .map(function (b) {
+        return b.toString(16).padStart(2, "0");
+      })
+      .join("");
+  }
+
+  async function sha256Hex(text) {
+    var subtle = root.crypto && root.crypto.subtle;
+    if (!subtle) {
+      throw new ReceiptError("Web Crypto is not available in this environment.");
+    }
+    var digest = await subtle.digest("SHA-256", new TextEncoder().encode(text));
+    return bytesToHex(digest);
+  }
+
+  async function payloadDigest(payload) {
+    return sha256Hex(canonicalJson(payload));
+  }
+
+  async function receiptDigest(receipt) {
+    var body = {};
+    Object.keys(receipt).forEach(function (key) {
+      if (key !== "receipt_hash") body[key] = receipt[key];
+    });
+    return sha256Hex(canonicalJson(body));
+  }
+
+  async function deriveReceiptId(tenantId, sequence, recordedAt, payloadSha256) {
+    var material = canonicalJson({
+      payload_sha256: payloadSha256,
+      recorded_at: recordedAt,
+      sequence: sequence,
+      tenant_id: tenantId,
+    });
+    return "rcpt_" + (await sha256Hex(material)).slice(0, 24);
+  }
+
+  function checkRecordedAt(value) {
+    if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(value)) {
+      throw new ReceiptError("recorded_at must match YYYY-MM-DDTHH:MM:SSZ");
+    }
+    var parsed = new Date(value);
+    if (isNaN(parsed.getTime()) || parsed.toISOString().replace(/\.\d{3}Z$/, "Z") !== value) {
+      throw new ReceiptError("recorded_at must match YYYY-MM-DDTHH:MM:SSZ");
+    }
+  }
+
+  function checkTenant(tenantId) {
+    if (typeof tenantId !== "string" || !tenantId) throw new ReceiptError("tenant_id is required");
+    if (tenantId.length > 64) throw new ReceiptError("tenant_id must be 64 characters or fewer");
+    if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(tenantId)) {
+      throw new ReceiptError("tenant_id may use letters, digits, dot, underscore, and hyphen");
+    }
+  }
+
+  function utcNow() {
+    return new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
+  }
+
+  async function buildReceipt(opts) {
+    checkTenant(opts.tenantId);
+    checkRecordedAt(opts.recordedAt);
+    if (typeof opts.eventType !== "string" || !opts.eventType) throw new ReceiptError("event_type is required");
+    if (!opts.payload || typeof opts.payload !== "object" || Array.isArray(opts.payload)) {
+      throw new ReceiptError("payload must be a JSON object");
+    }
+    var digest = await payloadDigest(opts.payload);
+    var receipt = {
+      schema_version: SCHEMA_VERSION,
+      receipt_id:
+        opts.receiptId || (await deriveReceiptId(opts.tenantId, opts.sequence, opts.recordedAt, digest)),
+      tenant_id: opts.tenantId,
+      sequence: opts.sequence,
+      prev_hash: opts.prevHash,
+      recorded_at: opts.recordedAt,
+      event_type: opts.eventType,
+      payload: opts.payload,
+      payload_sha256: digest,
+      hash_algorithm: HASH_ALGORITHM,
+      recordkeeping_note: RECORDKEEPING_NOTE,
+      scope: SCOPE,
+    };
+    receipt.receipt_hash = await receiptDigest(receipt);
+    return receipt;
+  }
+
+  function buildChain(tenantId, receipts) {
+    var head = receipts.length ? receipts[receipts.length - 1].receipt_hash : GENESIS_PREV_HASH;
+    return {
+      schema_version: SCHEMA_VERSION,
+      tenant_id: tenantId,
+      receipt_count: receipts.length,
+      head_hash: head,
+      receipts: receipts,
+    };
+  }
+
+  async function createChain(opts) {
+    var receipt = await buildReceipt({
+      tenantId: opts.tenantId,
+      sequence: 0,
+      prevHash: GENESIS_PREV_HASH,
+      recordedAt: opts.recordedAt || utcNow(),
+      eventType: opts.eventType || "human_review",
+      payload: opts.payload,
+      receiptId: opts.receiptId,
+    });
+    return buildChain(opts.tenantId, [receipt]);
+  }
+
+  function isHex64(value) {
+    return typeof value === "string" && /^[0-9a-f]{64}$/.test(value);
+  }
+
+  async function verifyReceiptObject(receipt, index, expectedTenant, expectedPrev) {
+    var errors = [];
+    var label = "receipt " + index;
+    if (!receipt || typeof receipt !== "object" || Array.isArray(receipt)) {
+      return [label + ": not a JSON object"];
+    }
+    var missing = RECEIPT_FIELDS.filter(function (field) {
+      return !(field in receipt);
+    });
+    if (missing.length) {
+      errors.push(label + ": missing fields: " + missing.join(", "));
+      return errors;
+    }
+    var extra = Object.keys(receipt).filter(function (field) {
+      return RECEIPT_FIELDS.indexOf(field) === -1;
+    });
+    if (extra.length) errors.push(label + ": unexpected fields: " + extra.sort(compareCodePoints).join(", "));
+    if (receipt.schema_version !== SCHEMA_VERSION) {
+      errors.push(label + ': schema_version must be "' + SCHEMA_VERSION + '"');
+    }
+    if (receipt.hash_algorithm !== HASH_ALGORITHM) errors.push(label + ": hash_algorithm must be sha256");
+    if (receipt.recordkeeping_note !== RECORDKEEPING_NOTE) {
+      errors.push(label + ": recordkeeping_note does not match the v1 note");
+    }
+    if (receipt.scope !== SCOPE) errors.push(label + ": scope does not match the v1 scope line");
+    if (expectedTenant !== null && expectedTenant !== undefined && receipt.tenant_id !== expectedTenant) {
+      errors.push(
+        label +
+          ": tenant_id " +
+          JSON.stringify(receipt.tenant_id) +
+          " does not match chain tenant " +
+          JSON.stringify(expectedTenant) +
+          " (cross-tenant splice)"
+      );
+    }
+    if (receipt.sequence !== index) {
+      errors.push(label + ": sequence is " + JSON.stringify(receipt.sequence) + ", expected " + index);
+    }
+    if (!isHex64(receipt.prev_hash)) {
+      errors.push(label + ": prev_hash is not a lowercase SHA-256 hex digest");
+    } else if (expectedPrev !== null && expectedPrev !== undefined && receipt.prev_hash !== expectedPrev) {
+      if (index === 0) errors.push(label + ": prev_hash is not the genesis value");
+      else errors.push(label + ": prev_hash does not match the previous receipt_hash (broken link)");
+    }
+    if (!receipt.payload || typeof receipt.payload !== "object" || Array.isArray(receipt.payload)) {
+      errors.push(label + ": payload must be a JSON object");
+    } else {
+      try {
+        var expectedPayload = await payloadDigest(receipt.payload);
+        if (receipt.payload_sha256 !== expectedPayload) {
+          errors.push(label + ": payload_sha256 does not match the payload (edited field)");
+        }
+      } catch (exc) {
+        errors.push(label + ": payload cannot be canonicalized: " + exc.message);
+      }
+    }
+    var expectedHash = null;
+    try {
+      expectedHash = await receiptDigest(receipt);
+    } catch (exc) {
+      errors.push(label + ": receipt cannot be canonicalized: " + exc.message);
+    }
+    if (!isHex64(receipt.receipt_hash)) {
+      errors.push(label + ": receipt_hash is not a lowercase SHA-256 hex digest");
+    } else if (expectedHash !== null && receipt.receipt_hash !== expectedHash) {
+      errors.push(label + ": receipt_hash does not match the recomputed SHA-256 (edited field)");
+    }
+    try {
+      checkRecordedAt(receipt.recorded_at);
+    } catch (exc) {
+      errors.push(label + ": " + exc.message);
+    }
+    return errors;
+  }
+
+  function extractChain(document) {
+    if (Array.isArray(document)) {
+      var tenantA =
+        document.length && document[0] && typeof document[0] === "object" ? document[0].tenant_id : null;
+      return { chain: null, receipts: document, tenant: typeof tenantA === "string" ? tenantA : null };
+    }
+    if (document && typeof document === "object" && Array.isArray(document.receipts)) {
+      var tenantB = document.tenant_id;
+      return { chain: document, receipts: document.receipts, tenant: typeof tenantB === "string" ? tenantB : null };
+    }
+    if (document && typeof document === "object" && "receipt_hash" in document) {
+      var tenantC = document.tenant_id;
+      return { chain: null, receipts: [document], tenant: typeof tenantC === "string" ? tenantC : null };
+    }
+    throw new ReceiptError("expected a chain object, a receipt object, or an array of receipts");
+  }
+
+  function parseInput(text) {
+    var t = String(text || "").trim();
+    if (!t) throw new ReceiptError("Paste a receipt or chain first.");
+    try {
+      return JSON.parse(t);
+    } catch (exc) {
+      var lines = t
+        .split(/\r?\n/)
+        .map(function (line) {
+          return line.trim();
+        })
+        .filter(Boolean);
+      try {
+        return lines.map(function (line) {
+          return JSON.parse(line);
+        });
+      } catch (exc2) {
+        throw new ReceiptError("Could not read JSON: " + exc.message);
+      }
+    }
+  }
+
+  async function verifyDocument(document) {
+    var extracted = extractChain(document);
+    var chain = extracted.chain;
+    var receipts = extracted.receipts;
+    var tenant = extracted.tenant;
+    var errors = [];
+    var rows = [];
+    if (!receipts.length) errors.push("chain contains no receipts");
+    if (chain) {
+      var extra = Object.keys(chain).filter(function (field) {
+        return CHAIN_FIELDS.indexOf(field) === -1;
+      });
+      if (extra.length) errors.push("chain: unexpected fields: " + extra.sort(compareCodePoints).join(", "));
+      if (chain.schema_version !== SCHEMA_VERSION) {
+        errors.push('chain: schema_version must be "' + SCHEMA_VERSION + '"');
+      }
+      if (chain.receipt_count !== receipts.length) {
+        errors.push(
+          "chain: receipt_count is " + JSON.stringify(chain.receipt_count) + ", expected " + receipts.length
+        );
+      }
+      if (receipts.length) {
+        var last = receipts[receipts.length - 1];
+        var lastHash = last && typeof last === "object" ? last.receipt_hash : null;
+        if (chain.head_hash !== lastHash) errors.push("chain: head_hash does not match the last receipt_hash");
+      } else if (chain.head_hash !== GENESIS_PREV_HASH) {
+        errors.push("chain: empty chain head_hash must be the genesis value");
+      }
+    }
+
+    var expectedPrev = GENESIS_PREV_HASH;
+    for (var index = 0; index < receipts.length; index++) {
+      var receipt = receipts[index];
+      var receiptErrors = await verifyReceiptObject(receipt, index, tenant, expectedPrev);
+      for (var e = 0; e < receiptErrors.length; e++) errors.push(receiptErrors[e]);
+      var stored = receipt && typeof receipt === "object" ? receipt.receipt_hash : null;
+      var recomputed = null;
+      if (receipt && typeof receipt === "object" && !Array.isArray(receipt)) {
+        try {
+          recomputed = await receiptDigest(receipt);
+        } catch (ignore) {
+          recomputed = null;
+        }
+      }
+      rows.push({
+        index: index,
+        sequence: receipt && typeof receipt === "object" ? receipt.sequence : null,
+        tenant_id: receipt && typeof receipt === "object" ? receipt.tenant_id : null,
+        receipt_id: receipt && typeof receipt === "object" ? receipt.receipt_id : null,
+        stored_hash: stored,
+        recomputed_hash: recomputed,
+        ok: receiptErrors.length === 0,
+        errors: receiptErrors,
+      });
+      expectedPrev = typeof stored === "string" ? stored : "";
+    }
+
+    if (!chain && receipts.length === 1 && receipts[0] && typeof receipts[0] === "object") {
+      if (receipts[0].sequence !== 0 && receipts[0].sequence != null && errors.length === 0) {
+        errors.push(
+          "receipt 0: this receipt is not first in its chain, so its prev_hash link needs the full chain"
+        );
+      }
+    }
+
+    var ok = errors.length === 0;
+    var head = null;
+    if (receipts.length && receipts[receipts.length - 1] && typeof receipts[receipts.length - 1] === "object") {
+      head = receipts[receipts.length - 1].receipt_hash;
+    }
+    return {
+      ok: ok,
+      result: ok ? "PASS" : "FAIL",
+      receipt_count: receipts.length,
+      tenant_id: tenant,
+      head_hash: head,
+      errors: errors,
+      rows: rows,
+      recordkeeping_note: RECORDKEEPING_NOTE,
+      scope: SCOPE,
+    };
+  }
+
+  async function verifyText(text) {
+    return verifyDocument(parseInput(text));
+  }
+
+  var api = {
+    SCHEMA_VERSION: SCHEMA_VERSION,
+    GENESIS_PREV_HASH: GENESIS_PREV_HASH,
+    RECORDKEEPING_NOTE: RECORDKEEPING_NOTE,
+    SCOPE: SCOPE,
+    canonicalJson: canonicalJson,
+    sha256Hex: sha256Hex,
+    payloadDigest: payloadDigest,
+    receiptDigest: receiptDigest,
+    buildReceipt: buildReceipt,
+    buildChain: buildChain,
+    createChain: createChain,
+    verifyDocument: verifyDocument,
+    verifyText: verifyText,
+    parseInput: parseInput,
+    utcNow: utcNow,
+  };
+
+  root.ReceiptKit = api;
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+})(typeof globalThis !== "undefined" ? globalThis : this);
+
+</script>
+<script>
+(function () {
+  "use strict";
+
+  function fieldValue(form, name) {
+    var field = form.elements[name];
+    return field ? String(field.value || "").trim() : "";
+  }
+  function isChecked(form, name) {
+    return !!(form.elements[name] && form.elements[name].checked);
+  }
+  function daysBetween(start, end) {
+    var a = Date.parse(start + "T00:00:00Z");
+    var b = Date.parse(end + "T00:00:00Z");
+    if (Number.isNaN(a) || Number.isNaN(b)) return null;
+    return Math.round((b - a) / 86400000);
+  }
+  function collectInputs(form) {
+    var inputs = {};
+    Array.prototype.forEach.call(form.elements, function (el) {
+      if (!el.name) return;
+      if (el.type === "checkbox") inputs[el.name] = !!el.checked;
+      else if (el.type !== "submit" && el.type !== "button") inputs[el.name] = String(el.value || "").trim();
+    });
+    return inputs;
+  }
+  function download(filename, text) {
+    var blob = new Blob([text], { type: "application/json" });
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  }
+  function bindTool(form, tool, findingsFn) {
+    var lastChain = null;
+    form.addEventListener("submit", async function (event) {
+      event.preventDefault();
+      var status = form.querySelector("[data-status]");
+      var result = form.querySelector("[data-result]");
+      if (!window.crypto || !crypto.subtle) {
+        status.textContent = "This browser cannot compute SHA-256. The checklist remains readable without a receipt.";
+        return;
+      }
+      var findings = findingsFn(form);
+      var payload = {
+        tool: tool,
+        retention: "browser_only_zero_server_upload",
+        inputs: collectInputs(form),
+        findings: findings,
+        disclaimer: "Pre-check only. A documented human-review record, not legal advice or a certification."
+      };
+      try {
+        lastChain = await ReceiptKit.createChain({
+          tenantId: tool,
+          eventType: "precheck",
+          payload: payload
+        });
+      } catch (err) {
+        status.textContent = err.message;
+        return;
+      }
+      var receipt = lastChain.receipts[0];
+      result.hidden = false;
+      var list = result.querySelector("[data-findings]");
+      list.innerHTML = "";
+      findings.forEach(function (item) {
+        var li = document.createElement("li");
+        li.textContent = item;
+        list.appendChild(li);
+      });
+      result.querySelector("[data-hash]").textContent = receipt.receipt_hash;
+      result.querySelector("[data-json]").textContent = JSON.stringify(lastChain, null, 2);
+      status.textContent = "Pre-check complete in this browser. Nothing was uploaded.";
+    });
+    form.querySelector("[data-download]").addEventListener("click", function () {
+      if (!lastChain) return;
+      download(tool + "-receipt.json", JSON.stringify(lastChain, null, 2) + "\n");
+    });
+  }
+
+
+  function cbpFindings(form) {
+    var findings = [];
+    var status = fieldValue(form, "ior_status");
+    if (!status) findings.push("Importer-of-record status is not marked as U.S. or foreign.");
+    if (!isChecked(form, "form_5106_name")) findings.push("Form 5106 legal name is not marked as matching the importer record.");
+    if (!isChecked(form, "form_5106_address")) findings.push("Form 5106 address is not marked as current.");
+    if (!isChecked(form, "form_5106_id")) findings.push("Importer identification number is not marked as present and consistent.");
+    if (status === "foreign" && !isChecked(form, "broker_engaged")) findings.push("A foreign importer of record is marked, and a licensed customs broker is not marked as engaged.");
+    if (status === "foreign" && !isChecked(form, "ctpat_aware")) findings.push("Foreign importer CTPAT timing, including the January 31, 2027 date published by CBP, is not marked as reviewed.");
+    if (!findings.length) findings.push("The entered readiness items are marked complete. This is not an importer-status determination.");
+    return findings;
+  }
+  bindTool(document.getElementById("tool"), "cbp-foreign-ior", cbpFindings);
+  document.querySelectorAll("[data-set-lang]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      var lang = button.getAttribute("data-set-lang");
+      document.documentElement.lang = lang;
+      document.querySelectorAll("[data-lang]").forEach(function (block) {
+        block.hidden = block.getAttribute("data-lang") !== lang;
+      });
+      document.querySelectorAll("[data-set-lang]").forEach(function (other) {
+        other.setAttribute("aria-pressed", other.getAttribute("data-set-lang") === lang ? "true" : "false");
+      });
+    });
+  });
+
+})();
+</script>
+</body>
+</html>

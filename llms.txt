@@ -1,0 +1,53 @@
+# sha256-compliance-receipts
+
+> Zero-dependency kit from Hi Vibes LLC for SHA-256 hash-chained tamper-evident receipts and a recomputable verifier.
+
+These are SHA-256 hash-chained tamper-evident receipts, not a SEC Rule 17a-4 compliant recordkeeping archive.
+
+A documented human-review record, not legal advice or a certification. Hi Vibes LLC is not a law firm, customs broker, lender, or insurer.
+
+## Commands
+
+- python3 cli/receipts.py create --tenant TENANT --payload JSON --out chain.json
+- python3 cli/receipts.py append --chain chain.json --payload JSON
+- python3 cli/receipts.py verify chain.json
+- python3 cli/receipts.py verify-vectors
+- node cli/receipts.mjs verify chain.json
+
+## Format
+
+- schema_version: 1.0
+- Canonical JSON: UTF-8, keys sorted by Unicode code point, separators (",", ":")
+- Genesis prev_hash: 64 zeros
+- receipt_hash: SHA-256 of the canonical receipt with receipt_hash omitted
+- Chains are isolated per tenant_id
+- Spec: spec/receipt-format-v1.md
+- Schemas: schemas/receipt.schema.json, schemas/chain.schema.json
+
+## Browser
+
+- browser/verify.html: offline verifier
+- browser/receipt-kit.js: Web Crypto SHA-256, no network calls
+- browser/tools/lc-ucp600.html
+- browser/tools/cbp-foreign-ior.html (English and Spanish)
+- browser/tools/fmc-osra-demurrage.html
+- browser/tools/uflpa-bis-traceability.html
+
+Browser tools export v1 receipt JSON that the verifier and both CLIs can check. Data stays in the browser.
+
+## Vectors
+
+- vectors/valid-chain.json: PASS
+- vectors/tampered-field.json: FAIL
+- vectors/deleted-receipt.json: FAIL
+- vectors/reordered.json: FAIL
+- vectors/wrong-tenant.json: FAIL
+
+## Publisher
+
+Hi Vibes LLC. License: MIT.
+
+- https://humanintheloop.bot
+- https://aicompliancereview.si
+- https://hivibesllc.com/trust
+- https://diamondhandinternational.com (Hi Vibes LLC is the contracting party and payee)
