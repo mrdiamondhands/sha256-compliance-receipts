@@ -111,6 +111,13 @@
 
   async function sha256Hex(text) {
     var subtle = root.crypto && root.crypto.subtle;
+    if (!subtle && typeof process !== "undefined" && process.versions && process.versions.node && typeof require === "function") {
+      try {
+        subtle = require("node:crypto").webcrypto.subtle;
+      } catch (ignore) {
+        subtle = null;
+      }
+    }
     if (!subtle) {
       throw new ReceiptError("Web Crypto is not available in this environment.");
     }
