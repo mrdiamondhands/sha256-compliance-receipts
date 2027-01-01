@@ -1,3 +1,5 @@
+# Dependabot opens weekly update PRs for GitHub Actions.
+# Those PRs are the only automated writes. A person still reviews and merges them.
 version: 2
 updates:
   - package-ecosystem: github-actions

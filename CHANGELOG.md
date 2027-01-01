@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Public repo page brought up to the Hi Vibes README standard: badge row, pitch, quickstart with real command output, related-tools table, and the $495 audit block.
+- Added CODE_OF_CONDUCT.md, a pull request template with a required Proof section, CI lint, and read-only security workflows.
+
 ## v0.1.0 — 2026-12-26
 
 Initial release.

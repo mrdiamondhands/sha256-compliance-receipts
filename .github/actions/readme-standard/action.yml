@@ -1,0 +1,22 @@
+name: README standard
+description: Fail if README.md misses the Hi Vibes locked page standard or uses banned words.
+inputs:
+  readme:
+    description: Path to the README to check
+    required: false
+    default: README.md
+  hosted-table:
+    description: Require the hosted vs self-hosted table. Set false for non-MCP repos.
+    required: false
+    default: "true"
+runs:
+  using: composite
+  steps:
+    - name: Check README standard
+      shell: bash
+      run: |
+        extra=()
+        if [ "${{ inputs.hosted-table }}" != "true" ]; then
+          extra+=(--no-hosted-table)
+        fi
+        python3 "${GITHUB_WORKSPACE}/scripts/check_readme_standard.py" --readme "${{ inputs.readme }}" "${extra[@]}"

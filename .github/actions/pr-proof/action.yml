@@ -1,0 +1,11 @@
+name: PR Proof
+description: Fail if the pull request description has no filled-in Proof section.
+runs:
+  using: composite
+  steps:
+    - name: Check Proof section
+      shell: bash
+      env:
+        PR_BODY: ${{ github.event.pull_request.body }}
+        PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      run: python3 "${GITHUB_WORKSPACE}/scripts/check_pr_proof.py"
